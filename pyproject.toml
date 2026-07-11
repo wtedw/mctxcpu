@@ -1,0 +1,45 @@
+[project]
+name = "mctxcpu"
+version = "0.1.0"
+description = "Host/CPU MCTS that mirrors mctx.gumbel_muzero_policy, for AlphaZero eval where tree bookkeeping runs on the CPU and NN evals run on TPU."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ted" }]
+dependencies = [
+    "mctx",
+    "pgx",
+    "jax",
+    "numpy",
+    "flax>=0.10.1",
+]
+
+[project.optional-dependencies]
+# Cython is only needed to (re)build the compiled hot loops. The package runs
+# on pure numpy without it.
+cython = ["cython>=3"]
+# TPU runtime for JAX on a Cloud TPU VM. Install with: uv sync --extra tpu
+# (pulls a matching `libtpu` from PyPI). Do NOT set JAX_PLATFORMS=cpu when you
+# want the TPU.
+tpu = ["jax[tpu]==0.8.1; python_version >= '3.11'"]
+
+[build-system]
+# setuptools drives the Cython extension build (see setup.py). Cython/numpy are
+# build-time deps so `uv sync` compiles the .so into the editable install.
+requires = ["setuptools>=68", "cython>=3", "numpy"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["mctxcpu"]
+
+# mctx and pgx are consumed as git dependencies; see [tool.uv.sources] to adjust pins.
+# pgx fork adds hexnoswap_4x4, hexswap_*, and sized variants; pinned to ensure consistent env availability.
+[tool.uv.sources]
+mctx = { git = "https://github.com/wtedw/mctx", rev = "6cf1a39" }
+pgx = { git = "https://github.com/wtedw/pgx", rev = "0aefd41" }
+
+[dependency-groups]
+dev = ["pytest", "absl-py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

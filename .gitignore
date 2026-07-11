@@ -1,0 +1,19 @@
+# Cython build artifacts (source of truth is the .pyx; rebuild per environment)
+mctxcpu/_search_cy.c
+*.so
+
+# Python / build
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# uv / venv
+.venv/
+
+# tooling
+.pytest_cache/
+.ruff_cache/
+.DS_Store
